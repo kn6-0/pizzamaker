@@ -7,9 +7,9 @@ import state
 
 def inst_req():
     if state.ADMIN:
-        print('[INFO] Установка зависимостей...')
+        print('[INFO] Установка/проверка зависимостей...')
     else:
-        print('Установка зависимостей...')
+        print('Установка/проверка зависимостей...')
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     if state.ADMIN:
