@@ -1,11 +1,4 @@
 # pizzamaker 🍕
-<details>
-<summary>English version</summary>
-This console python project simulates a pizza maker robot taking users' orders.
-
-
-This project requires only an installed Python and the modules that can be found in `requirements.txt`
-</details>
 
 Этот консольный проект на Python симулирует робота-пиццемейкера, который принимает заказы пользователей
 
