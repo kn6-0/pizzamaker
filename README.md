@@ -8,7 +8,7 @@
 1. Скачайте репозиторий как .zip
    <img width="435" height="391" alt="изображение" src="https://github.com/user-attachments/assets/d80f4c6a-bce3-47f8-a2c8-433c525d2572" />
 
-2. Извлеките папку в любое место
+2. Извлеките архив pizzamaker-main.zip в любое место
 3. Запустите main.py:
    
    ```bash
