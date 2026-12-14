@@ -286,7 +286,7 @@ def interface():
                 print('До свидания!')
                 sys.exit()
     elif inp == '8' and state.ADMIN:
-        print(Fore.YELLOW + '[WARN] Вы точно хотите отключить парсер ошибок? (Y/n)' + Style.RESET_ALL)
+        print(Fore.YELLOW + '[WARN] Вы точно хотите отключить обработчик ошибок? (Y/n)' + Style.RESET_ALL)
         print(Fore.YELLOW + '[WARN] Из-за этого скрипт может вылететь с ошибкой!' + Style.RESET_ALL)
         try:
             inp2 = input('>>> ')
@@ -294,7 +294,7 @@ def interface():
             pass
         if inp2.lower() in ('y', 'yes', 'да'):
             state.err_except = False
-            print(Fore.BLUE + '[INFO] Парсер ошибок отключен' + Style.RESET_ALL)
+            print(Fore.BLUE + '[INFO] Обработчик ошибок отключен' + Style.RESET_ALL)
     elif inp == '/admin' or inp == '/adm':
         if state.ADMIN:
             print(Fore.BLUE + '[INFO] Выход из режима администратора...' + Style.RESET_ALL)

@@ -4,14 +4,22 @@ import state
 
 
 def art():
-    print(Back.BLUE + Fore.WHITE + f'''           \_/             
-          (* *)           
-         __)#(__         
-        ( )...( )(_)         
-        || |_| ||//         
-     >==() | | ()/     
-         _(___)_         
-        [-]   [-]        ''' + Style.RESET_ALL)
+    lines = [
+        r"           \_/             ",
+        r"          (* *)           ",
+        r"         __)#(__         ",
+        r"        ( )...( )(_)         ",
+        r"        || |_| ||//         ",
+        r"     >==() | | ()/     ",
+        r"         _(___)_         ",
+        r"        [-]   [-]        ",
+    ]
+
+    width = max(len(line) for line in lines)
+
+    block = "\n".join(Back.BLUE + Fore.WHITE + f"  {line.ljust(width)}" + Style.RESET_ALL + '  ' for line in lines)
+
+    print(block)
     print('=' * 10 + ' ' + f'Пиццерия робота v{state.ver}' + ' ' + '=' * 10)
 
 

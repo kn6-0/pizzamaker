@@ -4,39 +4,59 @@ import subprocess
 
 import state
 
+from importlib.metadata import version, PackageNotFoundError
+
+def is_installed(package: str):
+    try:
+        version(package)
+        return True
+    except PackageNotFoundError:
+        return False
 
 def inst_req():
-    if state.ADMIN:
-        print('[INFO] Установка/проверка зависимостей...')
-    else:
-        print('Установка/проверка зависимостей...')
-
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     if state.ADMIN:
         print('[INFO] Переход в директорию скрипта')
 
-    try:
-        subprocess.check_call([
-            sys.executable, "-m", "pip", "install",
-            "-r", "requirements.txt",
-            "--quiet", "--disable-pip-version-check"
-        ])
-        import colorama
-        from colorama import Fore, Back, Style
-        import bcrypt
+    if state.ADMIN:
+        print('[INFO] Проверка зависимостей...')
+    else:
+        print('Установка/проверка зависимостей...')
+    
+    with open('requirements.txt', 'r', encoding='utf-8') as f:
+        global req_lines
+        reqs = f.read()
+        if state.ADMIN:
+            print(f'[INFO] Найдены зависимости в requirements.txt:\n{reqs}')
 
-        colorama.init()
-        if state.ADMIN:
-            print(Fore.BLUE + f'[INFO] Зависимости установлены' + Style.RESET_ALL)
-        state.req = True
-    except subprocess.CalledProcessError as e:
-        if state.ADMIN:
-            print(f'[ERROR] Ошибка при установке зависимостей: {e}')
-        else:
-            print(f'Ошибка при установке зависимостей: {e}')
-        print('Попробуйте установить их самостоятельно.\nНапишите в терминал:\n\npip install -r requirements.txt')
-        state.req = False
-        sys.exit()
+        req_lines = reqs.splitlines()
+        for req in req_lines:
+            if not is_installed(req):
+                if state.ADMIN:
+                    print(f'[INFO] Установка зависимостей...')
+
+                try:
+                    subprocess.check_call([
+                        sys.executable, "-m", "pip", "install",
+                        "-r", "requirements.txt",
+                        "--quiet", "--disable-pip-version-check"
+                    ])
+                    import colorama
+                    from colorama import Fore, Back, Style
+                    import bcrypt
+
+                    colorama.init()
+                    if state.ADMIN:
+                        print(Fore.BLUE + f'[INFO] Зависимости установлены' + Style.RESET_ALL)
+                    state.req = True
+                except subprocess.CalledProcessError as e:
+                    if state.ADMIN:
+                        print(f'[ERROR] Ошибка при установке зависимостей: {e}')
+                    else:
+                        print(f'Ошибка при установке зависимостей: {e}')
+                    print('Попробуйте установить их самостоятельно.\nНапишите в терминал:\n\npip install -r requirements.txt')
+                    state.req = False
+                    sys.exit()
 
 
 def uninst_req():

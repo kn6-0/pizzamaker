@@ -2,7 +2,7 @@ import json
 import bcrypt
 from colorama import Fore, Back, Style
 import state
-from dependencies import inst_req
+from dependencies import req_lines, is_installed, inst_req
 
 def hash_password(password: str) -> bytes:
     salt = bcrypt.gensalt(rounds=12)
@@ -19,8 +19,9 @@ def load_lines():
 def load():
     state.history_filename = 'orders_history.json'
     state.history = {}
-    if not state.req:
-        inst_req()
+    for req in req_lines:
+        if not is_installed(req):
+            inst_req()
     try:
         with open(state.history_filename, 'r', encoding='utf-8') as f:
             state.history = json.load(f)
