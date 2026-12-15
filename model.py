@@ -88,7 +88,9 @@ def load():
     try:
         load_stock()
     except FileNotFoundError:
-        state.menu_dict = {}
+        state.stock = state.stock_start.copy()
+        save_stock()
+        load_stock()
         if state.ADMIN:
             print(Fore.RED + f'[ERROR] Файл склада {state.menu_filename} не найден' + Style.RESET_ALL)
         else:
