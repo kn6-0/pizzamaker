@@ -1,5 +1,5 @@
-ver = '1.5.0'
-ADMIN = True
+ver = '1.5.1'
+ADMIN = False
 err_except = True
 req = False
 password = b'$2b$12$frQwU8Cbr2O6Rq./6a5H4.ic7EJnRhmcX5I5OacpujVtaIJoiUCui'
@@ -17,6 +17,7 @@ commands_admin = {
     '7': 'Очистить историю заказов',
     '8': 'Отключить обработчик ошибок',
     '9': 'Пополнить запасы ингредиентов',
+    '10': 'Поменять пароль администратора',
     '0': 'Выход'
 }
 commands = commands_user.copy()

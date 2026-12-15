@@ -334,6 +334,19 @@ def interface():
             state.stock = state.stock_start.copy()
             model.save_stock()
             print(Fore.BLUE + '[INFO] Запасы ингредиентов склада пополнены' + Style.RESET_ALL)
+    elif inp == '10' and state.ADMIN:
+        print('Введите новый пароль:')
+        try:
+            new_pass = input('>>> ')
+        except KeyboardInterrupt:
+            print(Fore.BLUE + '[INFO] Смена пароля отменена' + Style.RESET_ALL)
+            new_pass = None
+        if new_pass is not None:
+            if new_pass.replace(' ', '') == '':
+                print(Fore.RED + '[ERROR] Пароль не может быть пустым' + Style.RESET_ALL)
+            else:
+                state.password = model.hash_password(new_pass)
+                print(Fore.BLUE + '[INFO] Пароль администратора изменён' + Style.RESET_ALL)
     elif inp == '/admin' or inp == '/adm':
         if state.ADMIN:
             print(Fore.BLUE + '[INFO] Выход из режима администратора...' + Style.RESET_ALL)

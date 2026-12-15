@@ -124,10 +124,10 @@ def init():
     if not state.req:
         inst_req()
     state.commands = state.commands_user.copy()
-    load_menu()
     state.stock = state.stock_start.copy()
     save_stock()
-    load_stock()
+
+    load()
 
     state.password = b'$2b$12$frQwU8Cbr2O6Rq./6a5H4.ic7EJnRhmcX5I5OacpujVtaIJoiUCui'
     state.history = {}

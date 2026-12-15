@@ -2,6 +2,7 @@ import warnings
 
 warnings.filterwarnings("ignore")
 
+import sys
 from datetime import datetime
 
 import state
@@ -20,6 +21,18 @@ colorama.init()
 import model
 import view
 import controller
+
+args = sys.argv[1:]
+if '--admin' in args or '-a' in args:
+    try:
+        idx = args.index('--admin')
+    except ValueError:
+        idx = args.index('-a')
+    if idx + 1 < len(args) and model.check_password(args[idx + 1], state.password):
+        state.ADMIN = True
+        print(Fore.BLUE + '[INFO] Права администратора получены' + Style.RESET_ALL)
+    else:
+        print(Fore.RED + '[ERROR] Неверный пароль. Запуск в обычном режиме' + Style.RESET_ALL)
 
 model.load()
 view.art()
