@@ -1,0 +1,22 @@
+{
+    "Пепперони": {"category": 0, "price": 350, "cook_time": 18},
+    "Маргарита": {"category": 0, "price": 400, "cook_time": 15},
+    "Пицца 4 сыра": {"category": 0, "price": 600, "cook_time": 20},
+    "Гавайская": {"category": 0, "price": 450, "cook_time": 17},
+    "Мясная": {"category": 0, "price": 500, "cook_time": 19},
+    "Вегетарианская": {"category": 0, "price": 400, "cook_time": 16},
+    "Диабло": {"category": 0, "price": 550, "cook_time": 18},
+    "Карбонара": {"category": 0, "price": 480, "cook_time": 17},
+    "Вода 0.5л": {"category": 0, "price": 70, "cook_time": 1},
+    "Кола 0.5л": {"category": 1, "price": 150, "cook_time": 2},
+    "Фанта 0.5л": {"category": 1, "price": 150, "cook_time": 2},
+    "Спрайт 0.5л": {"category": 1, "price": 150, "cook_time": 2},
+    "Сок апельсиновый 0.3л": {"category": 0, "price": 120, "cook_time": 2},
+    "Чай": {"category": 0, "price": 100, "cook_time": 3},
+    "Кофе": {"category": 0, "price": 150, "cook_time": 4},
+    "Картофель фри": {"category": 0, "price": 150, "cook_time": 6},
+    "Наггетсы": {"category": 0, "price": 200, "cook_time": 8},
+    "Сырные палочки": {"category": 0, "price": 250, "cook_time": 7},
+    "Тирамису": {"category": 0, "price": 300, "cook_time": 5},
+    "Чизкейк": {"category": 0, "price": 280, "cook_time": 5}
+}
