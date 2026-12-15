@@ -1,3 +1,4 @@
+import sys
 import json
 import bcrypt
 from colorama import Fore, Back, Style
@@ -15,6 +16,46 @@ def load_lines():
     with open(state.history_filename, 'r', encoding='utf-8') as f:
         for history_line in f:
             yield history_line.strip()
+
+def load_menu():
+    with open(state.menu_filename, 'r', encoding='utf-8') as f:
+        state.menu_dict = json.load(f)
+    if state.ADMIN:
+        print(Fore.BLUE + f'[INFO] Файл меню {state.menu_filename} загружен' + Style.RESET_ALL)
+
+def load_stock():
+    try:
+        with open(state.ingredients_filename, 'r', encoding='utf-8') as f:
+            state.stock = json.load(f)
+    except FileNotFoundError:
+        state.stock = state.stock_start.copy()
+        with open(state.ingredients_filename, 'w', encoding='utf-8') as f:
+            json.dump(state.stock, f, ensure_ascii=False, indent=4)
+    if state.ADMIN:
+        print(Fore.BLUE + f'[INFO] Файл склада {state.ingredients_filename} загружен' + Style.RESET_ALL)
+
+
+def save_stock():
+    with open(state.ingredients_filename, 'w', encoding='utf-8') as f:
+        json.dump(state.stock, f, ensure_ascii=False, indent=4)
+
+
+def check_order(order):
+    need = {}
+    for item in order:
+        for ing, amount in state.menu_dict[item['name']]['ingredients'].items():
+            need[ing] = need.get(ing, 0) + amount * item['quantity']
+    for ing, amount in need.items():
+        if state.stock.get(ing, 0) < amount:
+            return ing, amount, state.stock.get(ing, 0)
+    return None
+
+
+def consume_order(order):
+    for item in order:
+        for ing, amount in state.menu_dict[item['name']]['ingredients'].items():
+            state.stock[ing] = round(state.stock.get(ing, 0) - amount * item['quantity'], 3)
+    save_stock()        
 
 def load():
     state.history_filename = 'orders_history.json'
@@ -35,28 +76,23 @@ def load():
         print(Fore.BLUE + f'[INFO] Файл истории {state.history_filename} загружен' + Style.RESET_ALL)
     else:
         state.commands = state.commands_user.copy()
-    state.menu_dict = {
-        'Пепперони': {'category': 0, 'price': 350},
-        'Маргарита': {'category': 0, 'price': 400},
-        'Пицца 4 сыра': {'category': 0, 'price': 600},
-        'Гавайская': {'category': 0, 'price': 450},
-        'Мясная': {'category': 0, 'price': 500},
-        'Вегетарианская': {'category': 0, 'price': 400},
-        'Диабло': {'category': 0, 'price': 550},
-        'Карбонара': {'category': 0, 'price': 480},
-        'Вода 0.5л': {'category': 0, 'price': 70},
-        'Кола 0.5л': {'category': 1, 'price': 150},
-        'Фанта 0.5л': {'category': 1, 'price': 150},
-        'Спрайт 0.5л': {'category': 1, 'price': 150},
-        'Сок апельсиновый 0.3л': {'category': 0, 'price': 120},
-        'Чай': {'category': 0, 'price': 100},
-        'Кофе': {'category': 0, 'price': 150},
-        'Картофель фри': {'category': 0, 'price': 150},
-        'Наггетсы': {'category': 0, 'price': 200},
-        'Сырные палочки': {'category': 0, 'price': 250},
-        'Тирамису': {'category': 0, 'price': 300},
-        'Чизкейк': {'category': 0, 'price': 280},
-    }
+    try:
+        load_menu()
+    except FileNotFoundError:
+        state.menu_dict = {}
+        if state.ADMIN:
+            print(Fore.RED + f'[ERROR] Файл меню {state.menu_filename} не найден' + Style.RESET_ALL)
+        else:
+            print('Файл меню не найден')
+
+    try:
+        load_stock()
+    except FileNotFoundError:
+        state.menu_dict = {}
+        if state.ADMIN:
+            print(Fore.RED + f'[ERROR] Файл склада {state.menu_filename} не найден' + Style.RESET_ALL)
+        else:
+            print('Файл склада не найден')
 
 def update_history(time='??:??', name='Test', age=24, order=[], bill=0, payed_by=0, **args):
     data = {
@@ -68,7 +104,7 @@ def update_history(time='??:??', name='Test', age=24, order=[], bill=0, payed_by
         'payed_by': payed_by,
         'extra_args': args
     }
-    state.history[state.order_num] = data
+    state.history[str(state.order_num)] = data
     if state.ADMIN:
         print(Fore.BLUE + f'[INFO] Переменная истории обновлена' + Style.RESET_ALL)
     try:
@@ -86,28 +122,11 @@ def init():
     if not state.req:
         inst_req()
     state.commands = state.commands_user.copy()
-    state.menu_dict = {
-        'Пепперони': {'category': 0, 'price': 350},
-        'Маргарита': {'category': 0, 'price': 400},
-        'Пицца 4 сыра': {'category': 0, 'price': 600},
-        'Гавайская': {'category': 0, 'price': 450},
-        'Мясная': {'category': 0, 'price': 500},
-        'Вегетарианская': {'category': 0, 'price': 400},
-        'Диабло': {'category': 0, 'price': 550},
-        'Карбонара': {'category': 0, 'price': 480},
-        'Вода 0.5л': {'category': 0, 'price': 70},
-        'Кола 0.5л': {'category': 1, 'price': 150},
-        'Фанта 0.5л': {'category': 1, 'price': 150},
-        'Спрайт 0.5л': {'category': 1, 'price': 150},
-        'Сок апельсиновый 0.3л': {'category': 0, 'price': 120},
-        'Чай': {'category': 0, 'price': 100},
-        'Кофе': {'category': 0, 'price': 150},
-        'Картофель фри': {'category': 0, 'price': 150},
-        'Наггетсы': {'category': 0, 'price': 200},
-        'Сырные палочки': {'category': 0, 'price': 250},
-        'Тирамису': {'category': 0, 'price': 300},
-        'Чизкейк': {'category': 0, 'price': 280},
-    }
+    load_menu()
+    state.stock = state.stock_start.copy()
+    save_stock()
+    load_stock()
+
     state.password = b'$2b$12$frQwU8Cbr2O6Rq./6a5H4.ic7EJnRhmcX5I5OacpujVtaIJoiUCui'
     state.history = {}
     name = ''

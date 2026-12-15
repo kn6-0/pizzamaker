@@ -1,6 +1,7 @@
 import json
 import sys
 import time
+import asyncio
 from datetime import datetime
 from colorama import Fore, Back, Style
 import model
@@ -113,6 +114,14 @@ def interface():
             else:
                 print(Fore.YELLOW + 'Вы не выбрали ни одной позиции. Заказ отменён' + Style.RESET_ALL)
             return
+        missing = model.check_order(state.order)
+        if missing is not None:
+            ing, need, have = missing
+            if state.ADMIN:
+                print(Fore.RED + f'[ERROR] Недостаточно ингредиента: {ing} (нужно {need}, есть {have})' + Style.RESET_ALL)
+            else:
+                print(Fore.RED + f'К сожалению, не хватает ингредиента: {ing}' + Style.RESET_ALL)
+            return
         print(f'\nСумма к оплате: {state.bill}₽')
         print('Выберите способ оплаты: 1 - наличные, 2 - банковская карта')
         while True:
@@ -147,6 +156,7 @@ def interface():
                     print(Fore.RED + '[ERROR] Введите 1 или 2' + Style.RESET_ALL)
                 else:
                     print('Введите 1 или 2')
+        model.consume_order(state.order)
         try:
             if int(list(state.history.keys())[-1]) + 1 < 9999:
                 state.order_num = int(list(state.history.keys())[-1]) + 1
@@ -168,9 +178,27 @@ def interface():
         else:
             print(Fore.GREEN + f'Заказ на имя {state.name} ({state.age} лет, на {state.people} чел.) оформлен. Сумма чека: {state.bill}₽, номер заказа - {state.order_num}' + Style.RESET_ALL)
         print(f'Ожидайте, ваш заказ (№{state.order_num}) готовится...')
+
+        async def cook_one(name, cook_time):
+            await asyncio.sleep(cook_time)
+            if state.ADMIN:
+                print(Fore.GREEN + f'[ORDER] Позиция {name} готова' + Style.RESET_ALL)
+            else:
+                print(Fore.GREEN + f'Позиция {name} готова' + Style.RESET_ALL)
+
+        async def cook_all(items):
+            tasks = []
+            for item in items:
+                cook_time = state.menu_dict[item['name']]['cook_time']
+                for _ in range(item['quantity']):
+                    tasks.append((item['name'], cook_time))
+            for i in range(0, len(tasks), 5):
+                batch = tasks[i:i + 5]
+                await asyncio.gather(*(cook_one(name, cook_time) for name, cook_time in batch))
+
         try:
-            time.sleep(10)
-        except KeyboardInterrupt:
+            asyncio.run(cook_all(state.order))
+        except:
             pass
         print(Fore.GREEN + f'\nЗаказ №{state.order_num} готов! Ваши позиции:' + Style.RESET_ALL)
         for o in state.order:
@@ -204,6 +232,7 @@ def interface():
                         temp = order_numbers[i]
                         order_numbers[i] = order_numbers[j]
                         order_numbers[j] = temp
+            order_numbers.reverse()
             total_orders = len(order_numbers)
             total_pages = total_orders // 5
             if total_orders % 5 != 0:
@@ -211,7 +240,7 @@ def interface():
             current_page = 1
             while True:
                 print(Back.BLUE + Fore.WHITE + f'\nИстория заказов (страница {current_page}/{total_pages}):' + Style.RESET_ALL)
-                start_index = (current_page - 1) * 5
+                start_index = total_pages - (current_page - 1) * 5
                 end_index = start_index + 5
                 if end_index > total_orders:
                     end_index = total_orders
@@ -295,6 +324,16 @@ def interface():
         if inp2.lower() in ('y', 'yes', 'да'):
             state.err_except = False
             print(Fore.BLUE + '[INFO] Обработчик ошибок отключен' + Style.RESET_ALL)
+    elif inp == '9' and state.ADMIN:
+        print(Fore.YELLOW + '[WARN] Вы точно хотите пополнить запасы ингредиентов склада? (Y/n)' + Style.RESET_ALL)
+        try:
+            inp2 = input('>>> ')
+        except KeyboardInterrupt:
+            inp2 = 'n'
+        if inp2.lower() in ('y', 'yes', 'да'):
+            state.stock = state.stock_start.copy()
+            model.save_stock()
+            print(Fore.BLUE + '[INFO] Запасы ингредиентов склада пополнены' + Style.RESET_ALL)
     elif inp == '/admin' or inp == '/adm':
         if state.ADMIN:
             print(Fore.BLUE + '[INFO] Выход из режима администратора...' + Style.RESET_ALL)
