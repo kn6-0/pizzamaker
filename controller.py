@@ -232,7 +232,7 @@ def interface():
                         temp = order_numbers[i]
                         order_numbers[i] = order_numbers[j]
                         order_numbers[j] = temp
-            order_numbers.reverse()
+            order_numbers
             total_orders = len(order_numbers)
             total_pages = total_orders // 5
             if total_orders % 5 != 0:
@@ -240,7 +240,7 @@ def interface():
             current_page = 1
             while True:
                 print(Back.BLUE + Fore.WHITE + f'\nИстория заказов (страница {current_page}/{total_pages}):' + Style.RESET_ALL)
-                start_index = total_pages - (current_page - 1) * 5
+                start_index = (current_page - 1) * 5
                 end_index = start_index + 5
                 if end_index > total_orders:
                     end_index = total_orders
